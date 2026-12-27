@@ -37,9 +37,9 @@ ts_dwmy_table = function(InitYear=1970, LastYear=format(Sys.Date(), "%Y"), WeekD
             w <- c(1:7)
         }
 
-        w_s <- c(1, diff(data.table::isoweek(date_seq)))
-        w_s[w_s < 0] <- 1
-        w_s <- cumsum(w_s)
+        week_day <- w[data.table::wday(date_seq)]
+        # Count weeks from the selected first day, keeping WEEK as the ISO number.
+        w_s <- cumsum(c(1, week_day[-1] == 1))
 
         dt_iso_dwmy <- data.table::data.table(
                         DATE = data.table::as.IDate(date_seq),
@@ -49,7 +49,7 @@ ts_dwmy_table = function(InitYear=1970, LastYear=format(Sys.Date(), "%Y"), WeekD
                         DAY = data.table::mday(date_seq),
                         WEEK = data.table::isoweek(date_seq),
                         WEEK_SINCE = w_s,
-                        WEEK_DAY = w[data.table::wday(date_seq)])
+                        WEEK_DAY = week_day)
 
         return(dt_iso_dwmy)
 
